@@ -6,6 +6,9 @@
     <title>Video player</title>
   </head>
   <body style="background: black">
+    <div style="color: white; position: fixed; top: 20px; left: 50px">
+      HEVC codec:
+    </div>
     <div
       style="
         position: fixed;
@@ -13,14 +16,39 @@
         left: 50px;
         width: 396px;
         height: 216px;
-        border-radius: 20px;
+        border-radius: 100px;
         overflow: hidden;
         background: red;
+        display: flex;
       "
     >
       <video
         style="width: 100%; height: 100%"
-        id="video"
+        id="video_hevc"
+        controls
+        playsinline
+        width="100%"
+      ></video>
+    </div>
+    <div style="color: white; position: fixed; top: 280px; left: 50px">
+      AVC codec:
+    </div>
+    <div
+      style="
+        position: fixed;
+        top: 300px;
+        left: 50px;
+        width: 396px;
+        height: 216px;
+        border-radius: 100px;
+        overflow: hidden;
+        background: pink;
+        display: flex;
+      "
+    >
+      <video
+        style="width: 100%; height: 100%"
+        id="video_avc"
         controls
         playsinline
         width="100%"
@@ -32,7 +60,7 @@
       src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"
     ></script>
     <script>
-      const video = document.getElementById("video");
+      const video = document.getElementById("video_hevc");
       const src =
         "https://starlight.nebula.tv/unauthenticated/videos/837523f8-ac62-4eaa-b324-181fa8a331a7/video_upload:60898e82-4454-4fc5-94df-8a6062ed018b/avc_hevc.735148982593.m3u8";
 
@@ -42,6 +70,27 @@
       });
       hls.loadSource(src);
       hls.attachMedia(video);
+
+      hls.on("hlsManifestParsed", () => {
+        hls.currentLevel = 3;
+      });
+    </script>
+
+    <script>
+      const video_avc = document.getElementById("video_avc");
+      const src_avc =
+        "https://starlight.nebula.tv/unauthenticated/videos/837523f8-ac62-4eaa-b324-181fa8a331a7/video_upload:60898e82-4454-4fc5-94df-8a6062ed018b/avc_hevc.735148982593.m3u8";
+
+      const hls_avc = new Hls();
+      hls_avc.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) console.error("HLS error:", data.type, data.details);
+      });
+      hls_avc.loadSource(src_avc);
+      hls_avc.attachMedia(video_avc);
+
+      hls_avc.on("hlsManifestParsed", () => {
+        hls_avc.currentLevel = 1;
+      });
     </script>
   </body>
 </html>
